@@ -1,0 +1,14 @@
+.pio/
+.vscode/
+.idea/
+secrets/
+*.secret
+.env
+.env.*
+*.bin
+*.elf
+*.map
+*.pyc
+__pycache__/
+.venv/
+venv/

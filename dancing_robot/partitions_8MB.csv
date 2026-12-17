@@ -1,0 +1,9 @@
+# Flash 8 Mio pour ESP32-S3.
+# Le flasheur écrit l'application à 0x10000 et l'état OTA à 0xe000.
+# LittleFS est monté sur la partition nommée "spiffs".
+# Name,     Type, SubType, Offset,   Size,     Flags
+nvs,        data, nvs,     0x9000,   0x5000,
+otadata,    data, ota,     0xe000,   0x2000,
+app0,       app,  ota_0,   0x10000,  0x330000,
+app1,       app,  ota_1,   0x340000, 0x340000,
+spiffs,     data, spiffs,  0x680000, 0x180000,

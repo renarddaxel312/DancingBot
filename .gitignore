@@ -1,0 +1,45 @@
+# PlatformIO / IDE
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+
+# Secrets — never commit tokens or Wi-Fi passwords
+secrets/
+*.secret
+.env
+.env.*
+
+# Build and Python junk
+*.bin
+*.elf
+*.map
+*.pyc
+__pycache__/
+*.o
+*.a
+
+# Local tool venv (audio_reactive creates its own)
+**/.venv/
+**/venv/
+
+# Large local media (keep on disk, out of git)
+Vidéo/
+*.mp4
+*.MOV
+*.mov
+*.mlt
+*.trf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Downloads / scratch
+drive-download-*/
+*.zip
+sdkconfig
+sdkconfig.*

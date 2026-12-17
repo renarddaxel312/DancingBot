@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dancing Robot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Dancing Robot</h1>
+    <p id="link" class="muted">Interface locale</p>
+  </header>
+  <section id="login" class="card">
+    <h2>Accès</h2>
+    <p>Le mot de passe est affiché une fois sur la console série, à la première mise sous tension ou après <code>webpass</code>.</p>
+    <form id="login-form">
+      <label>Mot de passe <input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Entrer</button>
+      <p id="login-error" class="warn" hidden>Mot de passe refusé.</p>
+    </form>
+  </section>
+  <main id="app" hidden>
+    <nav>
+      <button type="button" data-view="dash" class="active">Tableau</button>
+      <button type="button" data-view="dance">Danse</button>
+      <button type="button" data-view="cal">Calibration</button>
+      <button type="button" data-view="arm">Bras</button>
+      <button type="button" data-view="wifi">Wi-Fi</button>
+    </nav>
+    <p id="banner" class="warn" hidden></p>
+    <section id="dash" class="card view">
+      <h2>Tableau</h2>
+      <dl id="facts"></dl>
+      <div id="bars" class="bars"></div>
+      <h3>Réponses des API</h3>
+      <ol id="api-log"></ol>
+      <p class="muted">Les huit dernières réponses de Spotify, ReccoBeats et MusicBrainz. Un jeton n'est jamais affiché. Le tempo musical vient de ReccoBeats lorsqu'il est présent.</p>
+      <h3>Position de repos</h3>
+      <p id="rest-state" class="muted">Pas encore validée.</p>
+      <form id="rest-form">
+        <label>Base (µs) <input name="p0" type="number" min="400" max="2800" step="1"></label>
+        <label>Épaule (µs) <input name="p1" type="number" min="400" max="2800" step="1"></label>
+        <label>Coude (µs) <input name="p2" type="number" min="400" max="2800" step="1"></label>
+        <label>Poignet (µs) <input name="p3" type="number" min="400" max="2800" step="1"></label>
+        <label>Panneau (µs) <input name="p4" type="number" min="400" max="2800" step="1"></label>
+        <div class="row">
+          <button type="button" id="rest-current">Reprendre les consignes actuelles</button>
+          <button type="button" id="rest-try">Amener le bras ici</button>
+          <button type="submit">Valider</button>
+          <button type="button" id="rest-go">Aller au repos</button>
+        </div>
+      </form>
+      <p class="muted">Ces impulsions peuvent sortir des butées de calibration. La danse, elle, reste dedans. Au démarrage le bras revient à l'origine un axe après l'autre : base, épaule, coude, poignet, panneau. Après une minute en idle il va au repos. Les servos restent alimentés pendant l'attente et le trajet, puis se coupent ensemble à l'arrivée. Quand une danse démarre, elle part des dernières impulsions envoyées, sans revenir au bras tendu. Un axe hors des butées de danse y rentre d'abord, un par un.</p>
+    </section>
+    <section id="dance" class="card view" hidden>
+      <h2>Danse</h2>
+      <p class="muted">Dès qu'un profil du morceau en cours est mesuré, il règle la danse et le battement des LEDs. Sans ce profil, les équations de référence restent utilisées. L'animation du panneau suit l'état du robot.</p>
+      <form id="dance-form">
+        <label>Tempo <input name="bpm" type="number" min="40" max="180" step="1"></label>
+        <label>Énergie <input name="energy" type="range" min="0" max="100" step="1"></label>
+        <label>Déphasage (°) <input name="phase" type="number" min="0" max="360" step="1"></label>
+        <label>Roulis du panneau (°) <input name="wrist" type="number" min="0" max="90" step="1"></label>
+        <label>Style
+          <select name="style"><option value="groove">Groove</option><option value="robot">Robot</option><option value="wave">Wave</option></select>
+        </label>
+        <label>Mode
+          <select name="mode"><option value="reference">Reference</option><option value="adaptive">Adaptive</option></select>
+        </label>
+        <label>Luminosité (%) <input name="brightness" type="number" min="1" max="100" step="1"></label>
+        <label class="check"><input name="spotifyAuto" type="checkbox"> Mode automatique Spotify</label>
+        <button type="submit">Enregistrer</button>
+      </form>
+      <div class="row">
+        <button type="button" data-act="manual">Danse manuelle</button>
+        <button type="button" data-act="auto">Quitter le manuel</button>
+        <button type="button" data-act="rest">Retour au repos</button>
+        <button type="button" data-act="stop">Arrêt</button>
+        <button type="button" data-act="arm">Armer</button>
+        <button type="button" data-act="disarm">Désarmer</button>
+        <button type="button" data-act="drive_off">Simulation seule</button>
+        <button type="button" data-act="drive_on">Envoyer aux servos</button>
+      </div>
+      <p class="muted">Ces boutons restent là pour un essai. La position de repos du tableau s'en charge une fois qu'elle est validée.</p>
+      <button type="button" id="spotify-forget">Oublier Spotify</button>
+    </section>
+    <section id="cal" class="card view" hidden>
+      <h2>Calibration</h2>
+      <div class="row">
+        <button type="button" data-joint="0">Base</button>
+        <button type="button" data-joint="1">Épaule</button>
+        <button type="button" data-joint="2">Coude</button>
+        <button type="button" data-joint="3">Poignet</button>
+        <button type="button" data-joint="4">Panneau</button>
+      </div>
+      <p id="joint-readout"></p>
+      <p class="muted">Choisis un axe, règle-le, puis Marquer. Les cinq doivent dire « calibré ». Zone vue pose le drapeau qui manquait à l'envoi.</p>
+      <div class="row">
+        <button type="button" id="jog-minus">−10 µs</button>
+        <button type="button" id="jog-plus">+10 µs</button>
+        <button type="button" id="cap-origin">Neutre</button>
+        <button type="button" id="cap-min">Minimum</button>
+        <button type="button" id="cap-max">Maximum</button>
+        <button type="button" id="cap-invert">Inverser</button>
+        <button type="button" id="cap-done">Marquer</button>
+        <button type="button" id="cap-zone">Zone vue</button>
+      </div>
+      <form id="joint-form">
+        <label>Impulsion min <input name="minPulse" type="number" min="400" max="2800"></label>
+        <label>Neutre <input name="neutral" type="number" min="400" max="2800"></label>
+        <label>Impulsion max <input name="maxPulse" type="number" min="400" max="2800"></label>
+        <label>Vitesse <input name="velocity" type="number" min="0.1" max="19" step="0.1"></label>
+        <label>Accélération <input name="accel" type="number" min="0.1" max="199" step="0.1"></label>
+        <button type="submit">Enregistrer l'axe</button>
+      </form>
+    </section>
+    <section id="arm" class="card view" hidden>
+      <h2>Schéma</h2>
+      <p class="muted">Schéma des consignes, pas une mesure de la position réelle.</p>
+      <label class="check"><input id="use-sim" type="checkbox" checked> Afficher la simulation plutôt que la consigne envoyée</label>
+      <canvas id="stage" width="640" height="420"></canvas>
+    </section>
+    <section id="wifi" class="card view" hidden>
+      <h2>Wi-Fi</h2>
+      <p>Point d'accès de secours : <code>DancingRobot-Setup</code>. Une fois le robot sur le réseau, l'adresse est <code>http://dancingrobot.local</code>.</p>
+      <button type="button" id="scan">Chercher les réseaux</button>
+      <ul id="scan-list"></ul>
+      <form id="wifi-form">
+        <label>Réseau <input name="ssid" required maxlength="32"></label>
+        <label>Mot de passe <input name="password" type="password" maxlength="63" autocomplete="off"></label>
+        <button type="submit">Enregistrer et connecter</button>
+      </form>
+      <ul id="known"></ul>
+    </section>
+    <p id="toast" class="muted"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
